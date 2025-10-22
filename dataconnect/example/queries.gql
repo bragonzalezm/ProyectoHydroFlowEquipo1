@@ -1,0 +1,27 @@
+mutation CreateUser @auth(level: USER) {
+  user_insert(data: {
+    username_expr: "auth.uid",
+    email: "example@example.com",
+    createdAt_expr: "request.time"
+  })
+}
+
+query GetUnstructuredDocuments @auth(level: USER) {
+  unstructuredDocuments(where: {userId: {eq_expr: "auth.uid"}}) {
+    id
+    title
+    content
+  }
+}
+
+mutation UpdateUnstructuredDocument($id: UUID!, $content: String) @auth(level: USER) {
+  unstructuredDocument_update(key: {id: $id}, data: {content: $content})
+}
+
+query ListPublicStructuredCollections @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  structuredCollections(where: {accessControl: {eq: "public"}}) {
+    id
+    name
+    description
+  }
+}

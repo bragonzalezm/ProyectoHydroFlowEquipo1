@@ -1,0 +1,78 @@
+mutation CreateSeedData @transaction @auth(level: USER, insecureReason: "This operation is safe to expose to all logged in users.") {
+  user_insertMany(data: [
+    {
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      username: "demouser1",
+      email: "demouser1@example.com",
+      createdAt: "2024-01-01T00:00:00Z"
+    },
+    {
+      id: "550e8400-e29b-41d4-a716-446655440001",
+      username: "demouser2",
+      email: "demouser2@example.com",
+      createdAt: "2024-01-01T00:00:00Z"
+    }
+  ])
+  structuredCollection_insertMany(data: [
+    {
+      id: "660e8400-e29b-41d4-a716-446655440000",
+      userId: "550e8400-e29b-41d4-a716-446655440000",
+      name: "Demo Collection 1",
+      description: "Example collection",
+      schemaDefinition: "{}",
+      createdAt: "2024-01-02T00:00:00Z"
+    },
+    {
+      id: "660e8400-e29b-41d4-a716-446655440001",
+      userId: "550e8400-e29b-41d4-a716-446655440001",
+      name: "Demo Collection 2",
+      description: "Example collection",
+      schemaDefinition: "{}",
+      createdAt: "2024-01-02T00:00:00Z"
+    }
+  ])
+  structuredDocument_insertMany(data: [
+    {
+      id: "770e8400-e29b-41d4-a716-446655440000",
+      structuredCollectionId: "660e8400-e29b-41d4-a716-446655440000",
+      data: "{example: true}",
+      createdAt: "2024-01-03T00:00:00Z"
+    },
+    {
+      id: "770e8400-e29b-41d4-a716-446655440001",
+      structuredCollectionId: "660e8400-e29b-41d4-a716-446655440001",
+      data: "{example: true}",
+      createdAt: "2024-01-03T00:00:00Z"
+    }
+  ])
+  unstructuredDocument_insertMany(data: [
+    {
+      id: "880e8400-e29b-41d4-a716-446655440000",
+      userId: "550e8400-e29b-41d4-a716-446655440000",
+      content: "Example content",
+      documentType: "text",
+      createdAt: "2024-01-04T00:00:00Z"
+    },
+    {
+      id: "880e8400-e29b-41d4-a716-446655440001",
+      userId: "550e8400-e29b-41d4-a716-446655440001",
+      content: "Example content",
+      documentType: "text",
+      createdAt: "2024-01-04T00:00:00Z"
+    }
+  ])
+  relationship_insertMany(data: [
+    {
+      structuredDocumentId: "770e8400-e29b-41d4-a716-446655440000",
+      unstructuredDocumentId: "880e8400-e29b-41d4-a716-446655440000",
+      relationshipType: "related",
+      createdAt: "2024-01-05T00:00:00Z"
+    },
+    {
+      structuredDocumentId: "770e8400-e29b-41d4-a716-446655440001",
+      unstructuredDocumentId: "880e8400-e29b-41d4-a716-446655440001",
+      relationshipType: "related",
+      createdAt: "2024-01-05T00:00:00Z"
+    }
+  ])
+}

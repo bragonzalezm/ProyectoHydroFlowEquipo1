@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <title>HydroFlow - Iniciar Sesión</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/jpg" href="img/logo_principal.jpg">
+</head>
+<body>
+
+    <div class="login-container"> <!-- Añadí una clase para un posible CSS -->
+
+        <div class="logo-area">
+            <img class="logo" src="img/logo_principal.jpg" alt="logo_login">
+        </div>
+
+        <div class="form-area">
+            <div>
+                <label for="emailInput">Usuario</label>
+            </div>
+            <div class="input-container">
+                <input class="input-field" type="email" id="emailInput" placeholder="correo@ejemplo.cl">
+            </div>
+
+            <div>
+                <label for="passwordInput">Contraseña</label>
+            </div>
+            <div class="input-container">
+                <input class="input-field" type="password" id="passwordInput" placeholder="***********">
+            </div>
+
+            <button id="loginButton">Iniciar sesión</button>
+            <p id="errorMessage" style="color: red; margin-top: 10px;"></p>
+        </div>
+
+    </div>
+
+    <div class="links-area">
+        <a href="recuperar_contra.html">¿Olvidaste tu contraseña?</a>
+        <p>¿No tienes cuenta?</p>
+        <a href="https://web.whatsapp.com/">Contactar al administrador</a>
+    </div>
+
+    <!-- ...existing code... -->
+    <!-- Reemplazamos la inclusión directa del módulo por un pequeño módulo inline
+         que importa la función iniciarSesion y conecta el botón. -->
+    <script type="module">
+        // Import the auth function from conexionbbdd.js with error handling so the page
+        // doesn't silently fail if the module can't be loaded.
+        let iniciarSesion = null;
+
+        async function loadModule() {
+            try {
+                const mod = await import('./js/conexionbbdd.js');
+                iniciarSesion = mod.iniciarSesion;
+                console.log('conexionbbdd.js cargado correctamente.');
+            } catch (err) {
+                console.error('No se pudo cargar ./js/conexionbbdd.js:', err);
+                const display = document.getElementById('errorMessage');
+                if (display) display.textContent = 'Error al cargar los recursos necesarios. Revisa la consola.';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadModule();
+
+            const loginButton = document.getElementById('loginButton');
+            const emailInput = document.getElementById('emailInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const errorDisplay = document.getElementById('errorMessage');
+
+            if (!loginButton) {
+                console.error("No se encontró #loginButton en el DOM");
+                return;
+            }
+
+            // Small helper to set button state
+            function setLoading(loading) {
+                if (loading) {
+                    loginButton.disabled = true;
+                    loginButton.textContent = 'Entrando...';
+                } else {
+                    loginButton.disabled = false;
+                    loginButton.textContent = 'Iniciar sesión';
+                }
+            }
+
+            loginButton.addEventListener('click', async (e) => {
+                e.preventDefault();
+                if (!iniciarSesion) {
+                    console.warn('iniciarSesion no está disponible aún. Intentando recargar el módulo...');
+                    await loadModule();
+                    if (!iniciarSesion) return; // load failed
+                }
+
+                const email = emailInput?.value.trim() || '';
+                const password = passwordInput?.value || '';
+
+                if (errorDisplay) errorDisplay.textContent = '';
+
+                if (!email || !password) {
+                    if (errorDisplay) errorDisplay.textContent = 'Por favor ingresa correo y contraseña.';
+                    return;
+                }
+
+                try {
+                    setLoading(true);
+                    console.log('Llamando a iniciarSesion con:', email);
+                    await iniciarSesion(email, password);
+                } catch (err) {
+                    console.error('Error al ejecutar iniciarSesion:', err);
+                    if (errorDisplay) errorDisplay.textContent = 'Error al iniciar sesión. Revisa la consola para más detalles.';
+                } finally {
+                    setLoading(false);
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

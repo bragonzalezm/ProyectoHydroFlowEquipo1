@@ -1,0 +1,41 @@
+type User @table {
+  username: String!
+  email: String!
+  createdAt: Timestamp!
+  displayName: String
+  profilePictureUrl: String
+  lastLoginAt: Timestamp
+}
+
+type StructuredCollection @table {
+  user: User!
+  name: String!
+  schemaDefinition: String!
+  createdAt: Timestamp!
+  description: String
+  accessControl: String
+}
+
+type StructuredDocument @table {
+  structuredCollection: StructuredCollection!
+  data: String!
+  createdAt: Timestamp!
+  updatedAt: Timestamp
+}
+
+type UnstructuredDocument @table {
+  user: User!
+  content: String!
+  documentType: String!
+  createdAt: Timestamp!
+  title: String
+  tags: [String]
+  linkedStructuredDocument: StructuredDocument
+}
+
+type Relationship @table(key: ["structuredDocument", "unstructuredDocument"]) {
+  structuredDocument: StructuredDocument!
+  unstructuredDocument: UnstructuredDocument!
+  relationshipType: String!
+  createdAt: Timestamp!
+}
